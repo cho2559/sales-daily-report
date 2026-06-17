@@ -41,7 +41,7 @@ jobs:
         run: npm test
 
   # ────────────────────────────────────────
-  # Job 2: Build & Deploy (main 브랜치 push 시에만)
+  # Job 2: Build & Deploy (master 브랜치 push 시에만)
   # ────────────────────────────────────────
   deploy:
     name: Deploy to Cloud Run
