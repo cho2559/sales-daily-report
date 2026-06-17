@@ -1,0 +1,107 @@
+datasource db {
+  provider = "mongodb"
+  url      = env("MONGODB_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+  output   = "../app/generated/prisma"
+}
+
+enum Role {
+  SALESPERSON
+  MANAGER
+  ADMIN
+}
+
+enum CustomerStatus {
+  ACTIVE
+  INACTIVE
+}
+
+enum ReportStatus {
+  DRAFT
+  SUBMITTED
+  REVIEWED
+}
+
+enum ItemType {
+  PROBLEM
+  PLAN
+}
+
+model User {
+  id         String        @id @default(auto()) @map("_id") @db.ObjectId
+  email      String        @unique
+  name       String
+  password   String
+  role       Role
+  department String?
+  phone      String?
+  createdAt  DateTime      @default(now())
+  updatedAt  DateTime      @updatedAt
+  reports    DailyReport[]
+  comments   Comment[]
+}
+
+model Customer {
+  id            String         @id @default(auto()) @map("_id") @db.ObjectId
+  companyName   String
+  contactPerson String
+  phone         String?
+  email         String?
+  address       String?
+  industry      String?
+  status        CustomerStatus @default(ACTIVE)
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+  visitRecords  VisitRecord[]
+}
+
+model DailyReport {
+  id            String        @id @default(auto()) @map("_id") @db.ObjectId
+  salesperson   User          @relation(fields: [salespersonId], references: [id])
+  salespersonId String        @db.ObjectId
+  reportDate    DateTime
+  status        ReportStatus  @default(DRAFT)
+  visitRecords  VisitRecord[]
+  reportItems   ReportItem[]
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+
+  @@unique([salespersonId, reportDate])
+}
+
+model VisitRecord {
+  id           String      @id @default(auto()) @map("_id") @db.ObjectId
+  report       DailyReport @relation(fields: [reportId], references: [id], onDelete: Cascade)
+  reportId     String      @db.ObjectId
+  customer     Customer    @relation(fields: [customerId], references: [id])
+  customerId   String      @db.ObjectId
+  visitContent String
+  visitOrder   Int
+  createdAt    DateTime    @default(now())
+}
+
+model ReportItem {
+  id        String      @id @default(auto()) @map("_id") @db.ObjectId
+  report    DailyReport @relation(fields: [reportId], references: [id], onDelete: Cascade)
+  reportId  String      @db.ObjectId
+  itemType  ItemType
+  content   String
+  itemOrder Int
+  comments  Comment[]
+  createdAt DateTime    @default(now())
+  updatedAt DateTime    @updatedAt
+}
+
+model Comment {
+  id          String     @id @default(auto()) @map("_id") @db.ObjectId
+  item        ReportItem @relation(fields: [itemId], references: [id], onDelete: Cascade)
+  itemId      String     @db.ObjectId
+  commenter   User       @relation(fields: [commenterId], references: [id])
+  commenterId String     @db.ObjectId
+  content     String
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+}

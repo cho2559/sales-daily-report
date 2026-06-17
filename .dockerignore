@@ -1,0 +1,17 @@
+.git
+.github
+.husky
+.next
+.claude
+node_modules
+out
+build
+coverage
+playwright-report
+tests
+doc
+*.md
+*.log
+.env*
+!.env.example
+Makefile
