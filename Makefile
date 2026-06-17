@@ -43,7 +43,7 @@ deploy:
 		--region $(REGION) \
 		--allow-unauthenticated \
 		--set-env-vars "NODE_ENV=production" \
-		--set-secrets "ANTHROPIC_API_KEY=ANTHROPIC_API_KEY:latest,MONGODB_URL=MONGODB_URL:latest"
+		--set-secrets "ANTHROPIC_API_KEY=ANTHROPIC_API_KEY:latest,MONGODB_URL=MONGODB_URL:latest,JWT_SECRET=JWT_SECRET:latest"
 	@echo "배포 완료:"
 	@gcloud run services describe $(SERVICE) \
 		--region $(REGION) \

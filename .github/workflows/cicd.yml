@@ -2,9 +2,9 @@ name: CI / CD
 
 on:
   push:
-    branches: [main]
+    branches: [master]
   pull_request:
-    branches: [main]
+    branches: [master]
 
 env:
   PROJECT_ID: daily-report-497505
@@ -41,13 +41,13 @@ jobs:
         run: npm test
 
   # ────────────────────────────────────────
-  # Job 2: Build & Deploy (main 브랜치 push 시에만)
+  # Job 2: Build & Deploy (master 브랜치 push 시에만)
   # ────────────────────────────────────────
   deploy:
     name: Deploy to Cloud Run
     runs-on: ubuntu-latest
     needs: ci
-    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    if: github.ref == 'refs/heads/master' && github.event_name == 'push'
 
     permissions:
       contents: read
@@ -87,7 +87,7 @@ jobs:
             --region ${{ env.REGION }} \
             --allow-unauthenticated \
             --set-env-vars "NODE_ENV=production" \
-            --set-secrets "ANTHROPIC_API_KEY=ANTHROPIC_API_KEY:latest,MONGODB_URL=MONGODB_URL:latest"
+            --set-secrets "ANTHROPIC_API_KEY=ANTHROPIC_API_KEY:latest,MONGODB_URL=MONGODB_URL:latest,JWT_SECRET=JWT_SECRET:latest"
 
       - name: Show service URL
         run: |
